@@ -18,10 +18,26 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 SITE_URL = "https://beizhinanju1.github.io/jlu-notices/"
 
+# Git 解释器选择：
+# WorkBuddy 自带的 PortableGit 里 credential.helper=helper-selector，取不到缓存的 GitHub 凭据，
+# 且 schannel 吊销检查在本机会报 CRYPT_E_NO_REVOCATION_CHECK。系统装的 Git（带 GCM）
+# 才有可用凭据，所以优先用它。
+GIT_CANDIDATES = [
+    r"D:\Program Files\Git\cmd\git.exe",
+    r"C:\Program Files\Git\cmd\git.exe",
+]
+GIT = next((p for p in GIT_CANDIDATES if os.path.exists(p)), "git")
+
 
 def git(*args):
-    r = subprocess.run(["git"] + list(args), cwd=BASE,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    cmd = [GIT]
+    if GIT != "git":
+        # 本机 schannel 无法完成证书吊销检查，仅对本地这条命令关闭
+        cmd += ["-c", "http.schannelCheckRevoke=false"]
+    cmd += list(args)
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    r = subprocess.run(cmd, cwd=BASE, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=env)
     return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
 
 
