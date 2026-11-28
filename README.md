@@ -231,9 +231,17 @@ python scripts/publish.py
 - **不要用 app.netlify.com/drop 拖拽更新**——那是新建站点专用，每次拖都会生成一个全新网址，不会覆盖旧站。要手动在网页更新，得进已有站点的 Deploys 页找上传区。
 - Netlify CLI 路线已废弃（依赖过多、本机安装反复失败），相关命令不要再试。
 
-> GitHub Pages 同样可行：把 `deploy/` 里的内容推到仓库根目录，Settings → Pages → Deploy from a branch → main/root。但国内访问时快时慢；Gitee Pages 免费版已下线。腾讯云 EdgeOne 国内快但要长期用需备案。
+### GitHub Pages 镜像站（已上线并自动同步）
 
-> 不要上传整个项目目录：`raw/`、`summaries/`、`scripts/`、`serve.py`、`data/notices.json` 线上都用不到，白占体积。
+线上地址：<https://beizhinanju1.github.io/jlu-notices/>　仓库：<https://github.com/beizhinanju1/jlu-notices>
+
+- Pages 从仓库的 **`main` 分支 `/docs` 目录**发布（仓库 Settings → Pages 已设好）。
+- `scripts/make_github_pages.py` 把 `deploy/` 同步到 `docs/`，并把分享元信息改成 Pages 的绝对地址，生成 `.nojekyll` 禁用 Jekyll。
+- **每晚定时任务末尾自动调用 `scripts/sync_github.py`**：重建 docs → git add → 有变动才 commit → `git push origin main`。无变动会跳过，不制造空提交；push 失败也不阻断 Netlify 发布。
+- 需要手动同步时，直接 `python scripts/sync_github.py`（依赖本机已缓存的 GitHub 凭据）。
+- **公开仓库安全边界**：`.gitignore` 已排除 `raw/`（OA 全文，版权归属原单位）、`.secrets/`（令牌）、`deploy/`、`data/notices.json`、`data/audience_map.json`。推上去的只有源码、脚本、网站数据和人工摘要。
+
+> 不要上传整个项目目录：`raw/`、`.secrets/`、`deploy/`、`data/notices.json` 等都不该进公开仓库。Gitee Pages 免费版已下线；腾讯云 EdgeOne 国内快但要长期用需备案。
 
 页面在本地预览时复制链接会提示「当前是本地预览地址，别人打不开」，避免误发。
 
