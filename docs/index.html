@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>吉大通知速览 · 每天 3 分钟看完校内通知</title>
+<meta name="description" content="吉林大学 OA 校内通知的每日速览：按本科生、研究生、博士生、教师归类，3 分钟看完当天要紧事，支持按天查看、语义搜索与一键转发。" />
+<meta name="theme-color" content="#123a78" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="canonical" href="https://beizhinanju1.github.io/jlu-notices/" />
+
+<!-- 分享卡片的元信息：部署到线上后，把 og:image / og:url 换成绝对地址 -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="吉大通知速览" />
+<meta property="og:title" content="吉大通知速览 · 每天 3 分钟看完校内通知" />
+<meta property="og:description" content="今天有哪些通知？哪条快截止？按本科生 / 研究生 / 博士生 / 教师分好类，一眼看完，随手转发。" />
+<meta property="og:image" content="https://beizhinanju1.github.io/jlu-notices/assets/og-cover.png" />
+<meta property="og:url" content="https://beizhinanju1.github.io/jlu-notices/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="吉大通知速览" />
+<meta name="twitter:description" content="3 分钟看完吉大校内通知，按受众分类，支持一键转发。" />
+<meta name="twitter:image" content="https://beizhinanju1.github.io/jlu-notices/assets/og-cover.png" />
+
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/icon-192.png" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="preload" href="data/index.js" as="script" />
+</head>
+<body>
+<a class="skip-link" href="#content">跳到通知列表</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./index.html" aria-label="吉大通知速览首页">
+      <span class="brand-mark" aria-hidden="true">吉</span>
+      <span class="brand-text">
+        <b>吉大通知速览</b>
+        <span>非官方整理 · 数据来自 OA</span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <button class="btn btn-primary" id="share-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 10-2.8-4H15a3 3 0 00.1.8L8.9 8.1A3 3 0 106 13a3 3 0 002.9-2.2l6.2 3.2a3 3 0 10 2.2 2.8 3 3 0 00-.1-.8l-6.2-3.2A3 3 0 0018 8z"/></svg>
+        分享
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="hero-skeleton">
+      <div class="sk sk-date"></div>
+      <div class="sk sk-line"></div>
+      <div class="sk sk-line short"></div>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="搜索与筛选">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><path d="M10 2a8 8 0 015.9 13.4l4.4 4.4-1.4 1.4-4.4-4.4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+      <input type="search" id="search" placeholder="搜通知：奖学金截止、四六级、转专业…" aria-label="搜索通知" autocomplete="off" enterkeyhint="search" />
+      <span class="search-state" id="search-state" hidden></span>
+    </div>
+    <div class="chip-row">
+      <span class="chip-label">受众</span>
+      <div class="chip-list" id="aud-chips"></div>
+    </div>
+    <div class="chip-row" id="cat-row" hidden>
+      <span class="chip-label">分类</span>
+      <div class="chip-list" id="cat-chips"></div>
+    </div>
+    <div class="hot-row" id="hot-row">
+      <span>试试</span>
+      <button type="button" data-q="奖学金">奖学金</button>
+      <button type="button" data-q="四六级">四六级</button>
+      <button type="button" data-q="转专业">转专业</button>
+      <button type="button" data-q="讲座">讲座</button>
+      <button type="button" data-q="实习">实习</button>
+      <button type="button" data-q="宿舍">宿舍</button>
+    </div>
+  </section>
+
+  <section class="calendar collapsed" id="calendar" aria-label="按日期浏览">
+    <div class="cal-head">
+      <button class="cal-nav" id="cal-prev" type="button" aria-label="上个月">‹</button>
+      <div class="cal-title-wrap">
+        <b id="cal-title"></b>
+        <span id="cal-sub"></span>
+      </div>
+      <button class="cal-nav" id="cal-next" type="button" aria-label="下个月">›</button>
+      <button class="btn btn-ghost btn-sm" id="cal-latest" type="button">最新</button>
+      <button class="btn btn-sm" id="cal-toggle" type="button">展开</button>
+    </div>
+    <div class="cal-week" aria-hidden="true">
+      <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </section>
+
+  <div class="section-head">
+    <h2 id="list-title">全部通知</h2>
+    <div class="head-tools">
+      <span class="head-count" id="list-count"></span>
+    </div>
+  </div>
+
+  <section id="content" aria-live="polite"></section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-brand">吉大通知速览 <span>· 非官方整理</span></p>
+    <p>数据来源：<a id="src-link" href="https://oa.jlu.edu.cn/defaultroot/PortalInformation!jldxList.action?channelId=179577" target="_blank" rel="noopener">吉林大学电子校务平台 · 校内通知</a></p>
+    <p id="footer-gen"></p>
+    <p class="muted">按原文整理，时间节点与附件以 OA 原文为准；如有出入，以发布单位及学院补充通知为准。欢迎转发给同学，请注明来源。</p>
+    <details class="disclaimer">
+      <summary>免责声明与版权说明</summary>
+      <div class="disclaimer-body">
+        <ol>
+          <li><b>非官方性质。</b>本站为个人整理的校内通知速览，非吉林大学官方平台，与吉林大学及各发布单位无隶属、授权或合作关系。</li>
+          <li><b>信息来源与版权。</b>通知标题、正文、时间节点、附件等信息均摘录自<a id="disclaimer-src" href="https://oa.jlu.edu.cn/defaultroot/PortalInformation!jldxList.action?channelId=179577" target="_blank" rel="noopener">吉林大学电子校务平台（OA）校内通知</a>，相关内容的著作权归原发布单位及作者所有。本站仅作便于阅读的整理、归类与索引，不主张任何权利，不用于商业用途。</li>
+          <li><b>信息准确性。</b>本站通过自动化方式采集与提炼，可能存在识别偏差、遗漏或滞后。报名、截止、地点、联系方式等关键信息请以 OA 原文及发布单位（含所在学院）的最新通知为准；因依赖本站信息所产生的后果，本站不承担责任。</li>
+          <li><b>附件与外链。</b>附件链接指向 OA 原始文件，下载与使用请遵守原发布单位的相关规定；外部链接内容由对应站点负责。</li>
+          <li><b>转载与反馈。</b>欢迎转发分享，请保留「非官方整理 · 数据来自 OA」标识并注明来源。如您认为本站内容涉及版权或其他权益问题，请通过发布渠道联系站点维护者，本站将及时核实并配合处理。</li>
+        </ol>
+        <p class="disclaimer-updated">本声明随站点更新，最近更新：2026-11-28。</p>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<div class="modal" id="share-modal" hidden>
+  <div class="modal-mask" data-close="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <button class="sheet-close" type="button" data-close="1" aria-label="关闭">×</button>
+    <h2 id="share-title">分享</h2>
+    <p class="sheet-sub" id="share-sub"></p>
+    <div class="share-grid">
+      <button class="share-item" id="share-link" type="button">
+        <b>复制链接</b><span>发到群里或私聊</span>
+      </button>
+    </div>
+    <div class="preview-wrap">
+      <div class="preview-label">将复制的链接</div>
+      <pre class="share-preview" id="share-preview"></pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="wrap"><p class="note-card">本页需要开启 JavaScript 才能按日期、受众筛选并搜索通知。请在浏览器设置中允许 JavaScript 后重新打开。</p></div>
+</noscript>
+
+<script src="data/index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

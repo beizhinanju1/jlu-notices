@@ -1,0 +1,16 @@
+{
+  "name": "吉大通知速览",
+  "short_name": "吉大通知",
+  "description": "吉林大学 OA 校内通知的每日速览：按本科生、研究生、博士生、教师归类，3 分钟看完当天要紧事。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f9",
+  "theme_color": "#123a78",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

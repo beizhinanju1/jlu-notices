@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="吉大通知速览">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a78"/>
+      <stop offset="1" stop-color="#2268c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <text x="256" y="345" text-anchor="middle" font-family="PingFang SC, Microsoft YaHei, sans-serif"
+        font-size="266" font-weight="700" fill="#ffffff">吉</text>
+</svg>

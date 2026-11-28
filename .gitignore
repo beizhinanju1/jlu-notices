@@ -1,0 +1,25 @@
+# 模型接口密钥（绝不可提交）
+.secrets/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 本地调试临时文件
+.edge-tmp*/
+.shot-*.png
+.dom-dump.html
+.token.tmp
+
+# GitHub 镜像站用 docs/ 发布；deploy/ 是 Netlify 用的，不必进仓库
+deploy/
+
+# OA 通知全文（版权归原发布单位，公开仓库不上传；summaries 人工摘要可公开）
+raw/
+
+# 程序消费用的大 JSON（网站只读 data/*.js）
+data/notices.json
+data/audience_map.json
+
+# 补更导出的临时正文
+scripts/_catchup_bodies.txt
