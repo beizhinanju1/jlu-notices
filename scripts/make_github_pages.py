@@ -49,9 +49,9 @@ def main():
         print("找不到 deploy/，请先运行 python scripts/make_deploy.py")
         raise SystemExit(2)
 
-    if os.path.isdir(DST):
-        shutil.rmtree(DST)
-    shutil.copytree(SRC, DST)
+    # 原地覆盖写入，不整目录删除：避免触发批量删除保护，可安全重复执行。
+    os.makedirs(DST, exist_ok=True)
+    shutil.copytree(SRC, DST, dirs_exist_ok=True)
 
     patch_meta(os.path.join(DST, "index.html"), args.site_url)
     # GitHub Pages 用 Jekyll，带下划线前缀的目录会被忽略；放个空文件禁用

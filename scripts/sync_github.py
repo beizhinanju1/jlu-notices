@@ -1,0 +1,68 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""把当前站点同步到 GitHub Pages 镜像站。
+
+流程：用真实 Pages 地址重建 docs/ → git add → 有变动才 commit → push。
+依赖本机已缓存 GitHub 凭据（首次 push 成功后即缓存）。凭据问题不影响退出码，
+会明确打印提示交由人工处理。
+
+用法：
+  python scripts/sync_github.py
+"""
+import datetime as dt
+import os
+import subprocess
+import sys
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+SITE_URL = "https://beizhinanju1.github.io/jlu-notices/"
+
+
+def git(*args):
+    r = subprocess.run(["git"] + list(args), cwd=BASE,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.returncode, (r.stdout or "").strip(), (r.stderr or "").strip()
+
+
+def main():
+    # 1) 用真实 Pages 地址重建 docs/（元信息写对）
+    print(">>> 生成 docs/（Pages 地址 %s）" % SITE_URL, flush=True)
+    r = subprocess.run([PY, os.path.join(BASE, "scripts", "make_github_pages.py"), SITE_URL],
+                       cwd=BASE)
+    if r.returncode != 0:
+        print("生成 docs/ 失败，跳过 GitHub 同步。", file=sys.stderr)
+        return 0  # 不阻断主流程
+
+    # 2) 暂存变动
+    code, out, err = git("add", "-A")
+    if code != 0:
+        print("git add 失败：", err, file=sys.stderr)
+        return 0
+
+    # 3) 有无变动？没有就跳过提交
+    code, out, err = git("diff", "--cached", "--quiet")
+    if code == 0:
+        print("GitHub 镜像已是最新，无需提交。")
+        return 0
+
+    # 4) 提交
+    day = dt.date.today().isoformat()
+    code, out, err = git("commit", "-m", "自动更新站点 %s" % day)
+    if code != 0:
+        print("git commit 失败：", err, file=sys.stderr)
+        return 0
+
+    # 5) 推送
+    code, out, err = git("push", "origin", "main")
+    if code != 0:
+        print("git push 失败（可能是凭据过期或网络问题）：", err, file=sys.stderr)
+        print("请手动在该目录执行：git push origin main", file=sys.stderr)
+        return 0  # 不阻断主流程
+
+    print("GitHub 镜像已同步：%s" % SITE_URL, flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
