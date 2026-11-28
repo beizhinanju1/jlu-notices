@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吉大空教室看板 · 六大校区全部教学楼</title>
+<meta name="description" content="吉大空教室速查：前卫、南岭、新民、朝阳、南湖、和平六大校区 60 栋教学楼，勾选楼栋看 12 节时间轴，一眼看清哪间教室什么时候空着。非官方整理，数据以教务系统为准。">
+<link rel="canonical" href="https://beizhinanju1.github.io/jlu-notices/classroom/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="吉大空教室看板">
+<meta property="og:title" content="吉大空教室看板 · 六大校区全部教学楼">
+<meta property="og:description" content="前卫 / 南岭 / 新民 / 朝阳 / 南湖 / 和平，勾选校区与教学楼，12 节时间轴一眼看清哪间教室空着。转发给同学，找自习座位更快。">
+<meta property="og:url" content="https://beizhinanju1.github.io/jlu-notices/classroom/">
+<meta property="og:image" content="https://beizhinanju1.github.io/jlu-notices/classroom/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="吉大空教室看板 · 六大校区全部教学楼">
+<meta name="twitter:description" content="六大校区 60 栋教学楼，勾选即看哪间教室空着">
+<meta name="twitter:image" content="https://beizhinanju1.github.io/jlu-notices/classroom/assets/og-cover.png">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">空</div>
+    <div class="brand-text">
+      <h1>吉大空教室看板</h1>
+      <p>六大校区 · 全部教学楼 · 勾选即看</p>
+    </div>
+  </div>
+
+  <div class="top-tools">
+    <label class="field">
+      <span>日期</span>
+      <select id="dateSel"></select>
+    </label>
+    <button type="button" class="share-btn" id="shareBtn" title="复制当前视图链接发给同学">分享</button>
+    <div class="stamp" id="stamp"></div>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<nav class="campus-bar" id="campusBar" aria-label="校区选择"></nav>
+
+<section class="pick" aria-label="教学楼选择">
+  <div class="pick-head">
+    <span class="pick-title">教学楼</span>
+    <span class="pick-count" id="pickCount"></span>
+    <span class="pick-actions">
+      <button type="button" data-act="all">全选</button>
+      <button type="button" data-act="none">清空</button>
+    </span>
+  </div>
+  <div class="chips pick-chips" id="pickChips"></div>
+</section>
+
+<section class="strip" id="strip" aria-label="各楼可用情况"></section>
+
+<section class="toolbar" aria-label="筛选">
+  <div class="tb">
+    <span class="tb-label">时段</span>
+    <select id="startSel" class="sel-sm" aria-label="起始节次"></select>
+    <span class="dash">至</span>
+    <select id="endSel" class="sel-sm" aria-label="结束节次"></select>
+    <div class="chips" id="presets">
+      <button type="button" data-s="1" data-e="12">全天</button>
+      <button type="button" data-s="1" data-e="4">上午</button>
+      <button type="button" data-s="5" data-e="8">下午</button>
+      <button type="button" data-s="9" data-e="12">晚上</button>
+      <button type="button" data-now="1" class="now-chip">现在</button>
+    </div>
+  </div>
+
+  <div class="tb right">
+    <label class="switch">
+      <input type="checkbox" id="onlyFree">
+      <span>只看整段可用</span>
+    </label>
+    <label class="field-sm">
+      <span>座位 ≥</span>
+      <input type="number" id="minSeats" min="0" step="10" placeholder="不限">
+    </label>
+    <label class="search">
+      <input type="search" id="q" placeholder="搜教室号，如 301" autocomplete="off">
+    </label>
+    <button type="button" class="btn-ghost" id="csvBtn">导出 CSV</button>
+  </div>
+</section>
+
+<main class="board" id="board" aria-live="polite"></main>
+
+<footer class="foot">
+  <div class="legend">
+    <span><i class="sw free"></i>整节空闲</span>
+    <span><i class="sw free long"></i>连续 4 节以上</span>
+    <span><i class="sw busy"></i>有课 / 占用</span>
+    <span><i class="sw dim"></i>不在所选时段</span>
+  </div>
+  <p class="note">
+    数据来自教务系统「空闲教室查询」，按校区 × 楼栋 × 节次逐节拉取后重建；
+    只列出当天至少有一个空闲节次的教室，整天满课的教室不会出现。
+    空闲仅代表无排课，临时借用、考试、活动占用请以现场为准。
+  </p>
+  <details class="disclaimer">
+    <summary>免责声明与数据说明</summary>
+    <ol>
+      <li><b>非官方性质</b>：本站为个人整理的空教室速查工具，非吉林大学官方平台，与学校及教务部门无隶属或授权关系。</li>
+      <li><b>数据来源与版权</b>：排课信息来自吉林大学教务系统「空闲教室查询」，相关数据的权利归学校及原发布单位所有；本站仅作阅读整理与可视化，不主张权利，不用于商业用途。</li>
+      <li><b>时效与准确性</b>：数据为抓取时刻的静态快照，不是实时数据；课程调整、临时借用、考试与活动占用、封楼等不在其中。请以教室门口信息及教务系统最新结果为准，因依赖本站信息产生的后果本站不承担责任。</li>
+      <li><b>楼栋收录范围</b>：只收录用于上课的教学楼，体育场馆、纯实验室、医院、门市等未纳入；同一栋楼不同系统的命名可能略有差异。</li>
+      <li><b>分享与反馈</b>：欢迎转发，请保留「非官方整理 · 数据来自教务系统」标识。如认为内容涉及版权或其他权益问题，可通过发布渠道联系维护者，本站将及时核实并配合处理。</li>
+    </ol>
+  </details>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<div class="tip" id="tip" hidden></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer-close" id="drawerClose" aria-label="关闭">×</button>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<div class="boot" id="boot">
+  <p>正在加载数据…</p>
+</div>
+
+<script src="data/board-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
