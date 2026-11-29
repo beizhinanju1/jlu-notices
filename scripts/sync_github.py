@@ -42,6 +42,15 @@ def git(*args):
 
 
 def main():
+    # 0) 先重建 deploy/：docs/ 是从 deploy/ 复制来的，不重建就会一直用上一次的旧包，
+    #    新增日期的分片永远进不了 docs（11-29 的 404 就是这么来的）。
+    print(">>> 重建 deploy/ 发布包", flush=True)
+    r = subprocess.run([PY, os.path.join(BASE, "scripts", "make_deploy.py"),
+                        "--site-url", SITE_URL], cwd=BASE)
+    if r.returncode != 0:
+        print("重建 deploy/ 失败，跳过 GitHub 同步。", file=sys.stderr)
+        return 0
+
     # 1) 用真实 Pages 地址重建 docs/（元信息写对）
     print(">>> 生成 docs/（Pages 地址 %s）" % SITE_URL, flush=True)
     r = subprocess.run([PY, os.path.join(BASE, "scripts", "make_github_pages.py"), SITE_URL],
