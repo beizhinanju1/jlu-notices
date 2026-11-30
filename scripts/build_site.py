@@ -193,9 +193,13 @@ def auto_notice(src, am):
 
 def build_day(date, raw, summ, amap):
     sum_map = {str(n.get("id")): n for n in summ.get("notices", [])}
+    # 人工判定明确排除的 ID：摘要里写 excluded_ids 后，即便 raw 里有也不再兜底收进来。
+    excluded = {str(x) for x in (summ.get("excluded_ids") or [])}
     notices = []
     for src in raw.get("items", []):
         nid = str(src.get("id", ""))
+        if nid in excluded:
+            continue
         am = amap.get(nid, {})
         if nid in sum_map:
             n = sum_map[nid]
