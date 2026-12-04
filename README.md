@@ -208,38 +208,37 @@ python scripts/build_site.py --date 2026-09-17   # 兼容旧用法；现在同�
 
 当前项目是**静态站点**，没有任何后端依赖。`file://` 和 `http://127.0.0.1:8765/` 只在你自己的电脑上有效，发给别人打不开，必须放到静态托管。
 
-### 推荐：Netlify（已接入自动发布）
+### 线上站点：GitHub Pages（唯一主站）
 
-线上站点：<https://jlu-notices.netlify.app>
+线上地址：<https://beizhinanju1.github.io/jlu-notices/>　仓库：<https://github.com/beizhinanju1/jlu-notices>
 
-**日常更新只需一条命令**（打包 + 覆盖线上，全自动）：
+**日常更新只需一条命令**（打包 + 同步 + 推送，全自动）：
 
 ```bash
 python scripts/publish.py
 ```
 
-它会：生成 `deploy/` 发布包（社交元信息自动写成绝对地址）→ 从 `.secrets/netlify_token.txt` 读取令牌 → 通过 Netlify REST API **覆盖已有站点**（不是新建）。令牌只存在本地、被 `.gitignore` 排除，不打印、不写日志。
+它等价于 `python scripts/sync_github.py`，会依次：重建 `deploy/` 发布包（社交元信息写成 Pages 绝对地址）→ 生成 `docs/` → `git add` → 有变动才 commit → `git push origin main`。无变动会跳过，不制造空提交；**任一环节失败都会返回非零退出码**，不会把「没推上去」报成成功。
 
-每晚 21:00 的定时任务已在最后一步自动调用 `publish.py`，日常无需人工操作。
+每晚 21:00 的定时任务已在最后一步自动调用，日常无需人工操作。
 
 **漏跑也不怕（补更模式）**：定时任务每次执行会先跑 `python scripts/catchup.py --days 7`，检测最近 7 天里哪些日期缺 raw 或 summaries，一次翻页补采回来（按 id 合并、不覆盖已有数据），把待判定正文导出到 `scripts/_catchup_bodies.txt`。即使电脑关了几天没跑，下次打开时会把落下的天数一次性补齐，网站追到最新。注意：补采回来的通知仍需 agent 逐条读正文判定、写 summaries（这一步脚本代替不了）。
 
-**原理与手动备选**：
-
-- `scripts/netlify_api_deploy.py` 用标准库实现：遍历 `deploy/` 算 SHA1 → `POST /sites/<站点>/deploys` → 按返回的 `required` 上传缺失文件 → 轮询到 `ready`。站点标识直接用域名 `jlu-notices.netlify.app`。
-- 令牌来自 Netlify → User applications → Personal access tokens。若令牌失效，重新生成后写入 `.secrets/netlify_token.txt` 即可。
-- **不要用 app.netlify.com/drop 拖拽更新**——那是新建站点专用，每次拖都会生成一个全新网址，不会覆盖旧站。要手动在网页更新，得进已有站点的 Deploys 页找上传区。
-- Netlify CLI 路线已废弃（依赖过多、本机安装反复失败），相关命令不要再试。
-
-### GitHub Pages 镜像站（已上线并自动同步）
-
-线上地址：<https://beizhinanju1.github.io/jlu-notices/>　仓库：<https://github.com/beizhinanju1/jlu-notices>
+**Pages 细节**：
 
 - Pages 从仓库的 **`main` 分支 `/docs` 目录**发布（仓库 Settings → Pages 已设好）。
 - `scripts/make_github_pages.py` 把 `deploy/` 同步到 `docs/`，并把分享元信息改成 Pages 的绝对地址，生成 `.nojekyll` 禁用 Jekyll。
-- **每晚定时任务末尾自动调用 `scripts/sync_github.py`**：重建 docs → git add → 有变动才 commit → `git push origin main`。无变动会跳过，不制造空提交；push 失败也不阻断 Netlify 发布。
-- 需要手动同步时，直接 `python scripts/sync_github.py`（依赖本机已缓存的 GitHub 凭据）。
+- 部署有 30～60 秒延迟，推送后立刻访问可能还是旧版，重试几次即可；404 超过 3 分钟才算失败。
 - **公开仓库安全边界**：`.gitignore` 已排除 `raw/`（OA 全文，版权归属原单位）、`.secrets/`（令牌）、`deploy/`、`data/notices.json`、`data/audience_map.json`。推上去的只有源码、脚本、网站数据和人工摘要。
+
+### Netlify（已停用）
+
+2026-12-04 确认 `https://jlu-notices.netlify.app` 整站返回 **404（site not found）**，`.secrets/netlify_token.txt` 调 `/api/v1/user` 返回 **401 Access Denied**——站点与令牌一并失效（免费站点长期不活跃被回收，或账号侧变动）。Netlify 通道作废：
+
+- `scripts/publish.py` 已改为走 GitHub Pages，不再调用 Netlify；
+- `scripts/netlify_api_deploy.py` 仅作历史保留，不要运行；
+- 若日后要恢复：重新建站 → 生成 Personal access token 写入 `.secrets/netlify_token.txt` → 再把 `publish.py` 指回 Netlify。
+- 历史坑仍有效：不要用 app.netlify.com/drop 拖拽更新（那是新建站点专用，会生成全新网址）；Netlify CLI 路线依赖过多、本机装不上，不要再试。
 
 > 不要上传整个项目目录：`raw/`、`.secrets/`、`deploy/`、`data/notices.json` 等都不该进公开仓库。Gitee Pages 免费版已下线；腾讯云 EdgeOne 国内快但要长期用需备案。
 

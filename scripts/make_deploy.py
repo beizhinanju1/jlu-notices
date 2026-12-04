@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""整理 Netlify / GitHub Pages / 任意静态托管用的发布包。
+"""整理 GitHub Pages / 任意静态托管用的发布包。
 
 只复制线上真正会加载的文件，不包含 raw/、summaries/、scripts/、serve.py
 以及 data 下给程序消费的大 JSON（notices.json 等）。
 
 用法：
   python scripts/make_deploy.py
-  python scripts/make_deploy.py --site-url https://jlu-notices.netlify.app
+  python scripts/make_deploy.py --site-url https://beizhinanju1.github.io/jlu-notices/
 
 传 --site-url 时会自动把 deploy/index.html 里的 canonical / og:url /
 og:image / twitter:image 改成线上绝对地址，便于微信、QQ 抓取封面。
@@ -58,7 +58,7 @@ def patch_meta(path, site_url):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--site-url", default="", help="部署后的站点根地址，如 https://xxx.netlify.app")
+    ap.add_argument("--site-url", default="", help="部署后的站点根地址，如 https://<用户名>.github.io/<仓库>/")
     args = ap.parse_args()
 
     # 原地覆盖写入，不整目录删除：站点文件只会增加不会减少，覆盖即可；
