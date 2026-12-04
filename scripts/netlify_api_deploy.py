@@ -1,6 +1,9 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""通过 Netlify REST API 把 deploy/ 覆盖部署到已有站点 jlu-notices.netlify.app。
+"""【已停用 2026-12-04】通过 Netlify REST API 把 deploy/ 覆盖部署到 jlu-notices.netlify.app。
+
+站点已 404、令牌 401，本脚本仅作历史保留，不要运行。
+当前唯一发布通道是 GitHub Pages，用 `python scripts/publish.py`（内部走 sync_github.py）。
 
 不依赖 netlify-cli / npm，只用 Python 标准库。
 
